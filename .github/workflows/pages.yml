@@ -21,7 +21,7 @@ jobs:
       - name: Copy the published browser build
         run: |
           mkdir site
-          for file in index.html index.js index.wasm index.pck; do
+          for file in index.html index.js index.wasm index.pck index.png index.icon.png index.apple-touch-icon.png; do
             curl --fail --silent --show-error --location --retry 3 \
               --output "site/$file" "https://postup17.github.io/rulebreaker/$file"
             test -s "site/$file"
