@@ -1,0 +1,45 @@
+name: Publish RULEBREAKER mirror
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Copy the published browser build
+        run: |
+          mkdir site
+          for file in index.html index.js index.wasm index.pck; do
+            curl --fail --silent --show-error --location --retry 3 \
+              --output "site/$file" "https://postup17.github.io/rulebreaker/$file"
+            test -s "site/$file"
+          done
+          touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: mirror
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
